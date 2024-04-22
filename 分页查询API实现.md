@@ -18,8 +18,9 @@ LIMIT 接受一个或两个参数。参数必须是整数常量
 LIMIT row_count 
 LIMIT offset, count
 
-SELECT id, description, user_id, status, create_time, update_time FROM ms_tag LIMIT 3, 2; -> id = 4 和 id = 5
 SELECT id, description, user_id, status, create_time, update_time FROM ms_tag LIMIT 3 -> 等价于 LIMIT 0, 3
+
+SELECT id, description, user_id, status, create_time, update_time FROM ms_tag LIMIT 3, 2; -> id = 4 和 id = 5
 ```
 
 ### 分页计算 ###
