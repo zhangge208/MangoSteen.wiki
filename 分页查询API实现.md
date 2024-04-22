@@ -8,7 +8,7 @@ order by 子句可实现排序
 ORDER BY column1 [ASC|DESC]
 ```
 
-### 实现分页查询 ###
+### 实现传统分页查询 ###
 
 LIMIT 接受一个或两个参数。参数必须是整数常量
 
@@ -28,6 +28,11 @@ SELECT id, description, user_id, status, create_time, update_time FROM ms_tag LI
 offset = (pageNumber - 1) * pageSize
 SELECT * FROM table WHERE XX LIMIT offset,pageSize;
 SELECT * FROM table WHERE XX LIMIT pageSize OFFSET offset;
+```
+## Token pagination/流式分页/游标分页
+
+```SQL
+select * from table where id > lastEvaluatedKey limit pageSize
 ```
 
 ## Spring boot整合PageHelper实现分页
