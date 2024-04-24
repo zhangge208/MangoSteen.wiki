@@ -237,6 +237,7 @@ public void batchInsertItemTagMapping(List<Long> tagIds, Long itemId) {
 2. 创建一条新记录
 
 ```json
+
 POST http://{your_url}/v1.0/items
 {
   "amount": 12345,
