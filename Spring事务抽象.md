@@ -187,90 +187,76 @@ JDK动态代理使⽤⽅法
 
 #### 实验1：不加@Transactional
 
-1. 修改RecordTagMappingDaoImpl中的batchInsertRecordTagMapping方法,使其直接抛异常
+1. 修改ItemTagMappingDaoImpl中的batchInsertItemTagMapping方法,使其直接抛异常
 
 ```java
 @Override
-public void batchInsertRecordTagMapping(List<Tag> tags, Long recordId) {
-    throw new RuntimeException("Throw exception after insertRecord.");
+public void batchInsertItemTagMapping(List<Long> tagIds, Long itemId) {
+    throw new RuntimeException("Throw exception after inserting item.");
 }
 ```
 
 2. 创建一条新记录
 
 ```json
-POST http://localhost:8080/v1.0/records
+POST http://{your_url}/v1.0/items
 {
-    "userId": 2,
-    "amount": 10000.5,
-    "note": "testing transaction",
-    "category": "INCOME",
-    "tagList": [
-        {
-            "id": 2
-        },
-                {
-            "id": 6
-        }
-    ]
+  "amount": 14698,
+  "description": "Working",
+  "itemType": "INCOME",
+  "tagIds": [2],
+  "happenAt": "2024-01-21T10:00:00"
 }
 ```
 
-3. 查询数据库`hcas_record`表，可以观察到有新条目插入
+3. 查询数据库`ms_item`表，可以观察到有新条目插入
 
 ```sql
-select * from hcas_record where user_id = 2;
+select id from ms_item where user_id = 2;
 ```
 
-4. 用`hcas_record`里面新条目的`record_id` (我们的上一条结果record id为22）查询`hcas_record_tag_mapping`，发现并没有任何新条目产生（因为抛异常了，没有插入是正常行为）
+4. 用`ms_item`里面新条目的`id`查询`ms_item_tag_mapping`，发现并没有任何新条目产生（因为抛异常了，没有插入是正常行为）
 
 ```sql
-select * from hcas_record_tag_mapping where record_id = 22;
+select * from ms_item_tag_mapping where record_id = {record_id};
 ```
 
 **结论：当执行两个sql中出错时，没有@Transactional会产生脏数据**
 
 #### 实验2：加@Transactional
 
-1. 修改RecordTagMappingDaoImpl中的batchInsertRecordTagMapping方法,使其直接抛异常
+1. 修改ItemTagMappingDaoImpl中的batchInsertItemTagMapping方法,使其直接抛异常
 
 ```java
 @Override
-public void batchInsertRecordTagMapping(List<Tag> tags, Long recordId) {
-    throw new RuntimeException("Throw exception after insertRecord.");
+public void batchInsertItemTagMapping(List<Long> tagIds, Long itemId) {
+    throw new RuntimeException("Throw exception after inserting item.");
 }
 ```
 
 2. 创建一条新记录
 
 ```json
-POST http://localhost:8080/v1.0/records
+POST http://{your_url}/v1.0/items
 {
-    "userId": 2,
-    "amount": 10000.5,
-    "note": "testing transaction",
-    "category": "INCOME",
-    "tagList": [
-        {
-            "id": 2
-        },
-                {
-            "id": 6
-        }
-    ]
+  "amount": 12345,
+  "description": "Testing transaction",
+  "itemType": "INCOME",
+  "tagIds": [1, 2],
+  "happenAt": "2024-02-21T10:00:00"
 }
 ```
 
-3. 查询数据库`hcas_record`表，可以观察到没有新条目插入
+3. 查询数据库`ms_item`表，可以观察到没有新条目插入
 
 ```sql
-select * from hcas_record where user_id = 2;
+select * from ms_item where user_id = 2;
 ```
 
-4. 查询`hcas_record_tag_mapping`，发现也没有任何新条目产生（因为抛异常了，没有插入是正常行为）
+4. 查询`ms_item_tag_mapping`，发现也没有任何新条目产生（因为抛异常了，没有插入是正常行为）
 
 ```sql
-select * from hcas_record_tag_mapping where record_id = 22;
+select * from ms_item_tag_mapping;
 ```
 
 **结论：当执行两个sql中出错时，有@Transactional不会产生脏数据即使第一条sql可以正常执行**
